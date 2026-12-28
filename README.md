@@ -113,7 +113,7 @@ Timmi's resource and reservation data is converted into the application's own do
 
 The mapping also accounts for reservations that apply to an entire pool rather than to an individual lane. These reservations are associated with the relevant lane resources so that whole-pool bookings are represented in the calendar alongside lane-specific bookings.
 
-The integration is read-only. Kalenteri does not create, modify, or cancel bookings in Timmi or Vello.
+The integration is read-only. Kalenteri does not create, modify, or cancel bookings in Timmi.
 
 Changes to the public Timmi service may require corresponding updates to the integration.
 
@@ -208,7 +208,7 @@ Timmin resurssi- ja varaustiedot muunnetaan sovelluksen omiksi toimialuemalleiks
 
 Muunnoksessa huomioidaan myös koko allasta koskevat varaukset, jotka eivät kohdistu yksittäiseen rataan. Tällaiset varaukset yhdistetään altaan ratavarauksiin, jotta koko allasta koskevat varaukset näkyvät kalenterissa ratakohtaisten varausten rinnalla.
 
-Integraatio toimii vain luku -periaatteella. Kalenteri ei luo, muokkaa eikä peruuta varauksia Timmissä tai Vellossa.
+Integraatio toimii vain luku -periaatteella. Kalenteri ei luo, muokkaa eikä peruuta varauksia Timmissä.
 
 Timmin julkisen palvelun muutokset saattavat edellyttää muutoksia integraation toteutukseen.
 
