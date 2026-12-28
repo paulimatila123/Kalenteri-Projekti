@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Kalenteri.App/Kalenteri.App.csproj" />
+  <Project Path="Kalenteri.Application/Kalenteri.Application.csproj" />
+  <Project Path="Kalenteri.Core/Kalenteri.Core.csproj" />
+  <Project Path="Kalenteri.Infrastructure/Kalenteri.Infrastructure.csproj" />
+  <Project Path="Kalenteri.Tests/Kalenteri.Tests.csproj" />
+</Solution>

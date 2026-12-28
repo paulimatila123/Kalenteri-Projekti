@@ -1,0 +1,419 @@
+﻿<UserControl x:Class="Kalenteri.App.Views.FitCalendarView"
+             xmlns:views="clr-namespace:Kalenteri.App.Views"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Kalenteri.App.Converters">
+
+    <UserControl.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <!-- Tavallisen varauksen kortti -->
+        <DataTemplate x:Key="ReservationCardTemplate">
+            <Border
+                Width="139"
+                Height="{Binding CanvasHeight}"
+                CornerRadius="4"
+                Padding="5"
+                Loaded="ReservationCard_Loaded"
+                SizeChanged="ReservationCard_SizeChanged">
+
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}"/>
+                        <Setter Property="BorderBrush" Value="{Binding CategoryBorderColor}"/>
+                        <Setter Property="BorderThickness" Value="{Binding CategoryBorderThickness}"/>
+                        <Setter Property="ToolTipService.InitialShowDelay" Value="300"/>
+
+                        <Setter Property="ToolTip">
+                            <Setter.Value>
+                                <ToolTip>
+                                    <StackPanel MaxWidth="320">
+                                        <TextBlock
+                                            Text="{Binding TimeRange}"
+                                            FontWeight="Bold"
+                                            FontSize="13"
+                                            Margin="0,0,0,4"/>
+
+                                        <TextBlock
+                                            Text="{Binding Description}"
+                                            TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ToolTip>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Border.Style>
+
+                <Grid ClipToBounds="True">
+                    <StackPanel>
+                        <TextBlock
+                            Text="{Binding TimeRange}"
+                            FontWeight="Bold"
+                            TextWrapping="Wrap"/>
+
+                        <TextBlock
+                            Text="{Binding Description}"
+                            TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Sulkemismerkinnän kevyt kortti -->
+        <DataTemplate x:Key="ClosureCardTemplate">
+            <Border
+                Width="139"
+                Height="{Binding CanvasHeight}"
+                Background="#D6D6D6"
+                BorderBrush="#888888"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="5">
+
+                <Grid ClipToBounds="True">
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock
+                            Text="{Binding TimeRange}"
+                            FontWeight="Bold"
+                            TextWrapping="Wrap"/>
+
+                        <TextBlock
+                            Text="{Binding Description}"
+                            TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Korttipohjan valitsin -->
+        <views:ReservationCardTemplateSelector
+            x:Key="ReservationCardTemplateSelector"
+            ReservationTemplate="{StaticResource ReservationCardTemplate}"
+            ClosureTemplate="{StaticResource ClosureCardTemplate}"/>
+    </UserControl.Resources>
+
+    <ScrollViewer
+        x:Name="FitCalendarScrollViewer"
+        HorizontalScrollBarVisibility="Hidden"
+        VerticalScrollBarVisibility="Hidden"
+        CanContentScroll="False"
+        Focusable="False"
+        PreviewMouseWheel="FitCalendarScrollViewer_PreviewMouseWheel"
+        PreviewMouseLeftButtonDown="FitCalendarScrollViewer_PreviewMouseLeftButtonDown"
+        PreviewMouseMove="FitCalendarScrollViewer_PreviewMouseMove"
+        PreviewMouseLeftButtonUp="FitCalendarScrollViewer_PreviewMouseLeftButtonUp"
+        Loaded="FitCalendarScrollViewer_Loaded"
+        IsVisibleChanged="FitCalendarScrollViewer_IsVisibleChanged"
+        SizeChanged="FitCalendarScrollViewer_SizeChanged">
+
+        <Grid
+            x:Name="FitCalendarContent"
+            SizeChanged="FitCalendarContent_SizeChanged">
+
+            <Grid.LayoutTransform>
+                <ScaleTransform
+                    x:Name="FitCalendarScaleTransform"
+                    ScaleX="1"
+                    ScaleY="1"/>
+            </Grid.LayoutTransform>
+
+            <!-- Päivärivit suunnittelijan määrittelemässä järjestyksessä -->
+            <ItemsControl ItemsSource="{Binding FitCalendarDayRows}">
+
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Vertical"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+
+                        <!-- Yhden päivärivin päivät vierekkäin -->
+                        <ItemsControl ItemsSource="{Binding}">
+
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        BorderBrush="LightGray"
+                                        BorderThickness="1"
+                                        Margin="3"
+                                        Padding="8">
+
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Päivän otsikko -->
+                                            <Border
+                                                Grid.Row="0"
+                                                Height="58"
+                                                CornerRadius="6"
+                                                Padding="4">
+
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                <Setter Property="Background" Value="#E3F2FD"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+
+                                                <StackPanel>
+                                                    <TextBlock
+                                                        Text="{Binding DayName}"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        TextAlignment="Center"/>
+
+                                                    <TextBlock
+                                                        Text="{Binding DateText}"
+                                                        FontSize="13"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        TextAlignment="Center"
+                                                        Margin="0,2,0,10"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Päivän allasryhmien rivit -->
+                                            <ItemsControl
+                                                Grid.Row="1"
+                                                ItemsSource="{Binding FitCalendarRows}">
+
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Vertical"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+
+                                                        <Grid Margin="0,3,0,6">
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                            </Grid.RowDefinitions>
+
+                                                            <!-- Allasryhmien otsikot -->
+                                                            <ItemsControl
+                                                                Grid.Row="0"
+                                                                Margin="55,0,0,0"
+                                                                ItemsSource="{Binding}">
+
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <StackPanel Orientation="Horizontal"/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+
+                                                                        <Border
+                                                                            BorderBrush="#DDDDDD"
+                                                                            VerticalAlignment="Center"
+                                                                            BorderThickness="1"
+                                                                            Margin="2"
+                                                                            Padding="0">
+
+                                                                            <StackPanel>
+                                                                                <Border
+                                                                                    Background="{Binding PoolColor}"
+                                                                                    Height="28"
+                                                                                    CornerRadius="4"
+                                                                                    Padding="5">
+
+                                                                                    <TextBlock
+                                                                                        Text="{Binding DisplayName}"
+                                                                                        FontWeight="SemiBold"
+                                                                                        FontSize="11"
+                                                                                        TextWrapping="NoWrap"
+                                                                                        HorizontalAlignment="Center"
+                                                                                        VerticalAlignment="Center"
+                                                                                        TextAlignment="Center"/>
+                                                                                </Border>
+
+                                                                                <!-- Ratojen otsikot -->
+                                                                                <ItemsControl
+                                                                                    ItemsSource="{Binding Resources}">
+
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate>
+                                                                                            <StackPanel Orientation="Horizontal"/>
+                                                                                        </ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+
+                                                                                    <ItemsControl.ItemTemplate>
+                                                                                        <DataTemplate>
+                                                                                            <Border
+                                                                                                Width="150"
+                                                                                                Height="20"
+                                                                                                Padding="3"
+                                                                                                BorderBrush="#DDDDDD"
+                                                                                                BorderThickness="0,0,1,0">
+
+                                                                                                <TextBlock
+                                                                                                    Text="{Binding ResourceName}"
+                                                                                                    FontSize="10"
+                                                                                                    TextWrapping="NoWrap"
+                                                                                                    HorizontalAlignment="Center"
+                                                                                                    VerticalAlignment="Center"
+                                                                                                    TextAlignment="Center"/>
+                                                                                            </Border>
+                                                                                        </DataTemplate>
+                                                                                    </ItemsControl.ItemTemplate>
+                                                                                </ItemsControl>
+                                                                            </StackPanel>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+
+                                                            <!-- Aikajanat ja kellonaika-asteikko -->
+                                                            <Grid Grid.Row="1" Margin="0,3,0,0">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <!-- Yhteinen kellonaika-asteikko ja tuntiruudukko -->
+                                                                <ItemsControl
+                                                                    Grid.Column="0"
+                                                                    Grid.ColumnSpan="2"
+                                                                    ItemsSource="{Binding DataContext.TimelineHours, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                                    Height="{Binding DataContext.TimelineHeight, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                                    HorizontalContentAlignment="Stretch"
+                                                                    IsHitTestVisible="False">
+
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Border
+                                                                                Height="{Binding DataContext.HourHeight, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}, AncestorLevel=2}}"
+                                                                                BorderBrush="#EEEEEE"
+                                                                                BorderThickness="0,1,0,0">
+
+                                                                                <TextBlock
+                                                                                    Text="{Binding}"
+                                                                                    Width="55"
+                                                                                    FontSize="10"
+                                                                                    Foreground="Gray"
+                                                                                    HorizontalAlignment="Left"
+                                                                                    VerticalAlignment="Top"
+                                                                                    Margin="0,2,4,0"/>
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+
+                                                                <!-- Allasryhmät ja niiden radat -->
+                                                                <ItemsControl
+                                                                    Grid.Column="1"
+                                                                    ItemsSource="{Binding}">
+
+                                                                    <ItemsControl.ItemsPanel>
+                                                                        <ItemsPanelTemplate>
+                                                                            <StackPanel Orientation="Horizontal"/>
+                                                                        </ItemsPanelTemplate>
+                                                                    </ItemsControl.ItemsPanel>
+
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+
+                                                                            <Border
+                                                                                BorderBrush="#DDDDDD"
+                                                                                BorderThickness="1"
+                                                                                Margin="2"
+                                                                                Padding="0">
+
+                                                                                <ItemsControl ItemsSource="{Binding Resources}">
+
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate>
+                                                                                            <StackPanel Orientation="Horizontal"/>
+                                                                                        </ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+
+                                                                                    <ItemsControl.ItemTemplate>
+                                                                                        <DataTemplate>
+
+                                                                                            <Grid
+                                                                                                Width="150"
+                                                                                                Height="{Binding TimelineHeight}"
+                                                                                                ClipToBounds="True"
+                                                                                                Tag="{Binding DataContext.PoolColor, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}">
+
+                                                                                                <!-- Ei varauksia -tausta -->
+                                                                                                <Border
+                                                                                                    Background="#EEEEEE"
+                                                                                                    Visibility="{Binding ShowNoReservations, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                                                                    IsHitTestVisible="False">
+
+                                                                                                    <TextBlock
+                                                                                                        Text="Ei varauksia"
+                                                                                                        Foreground="#777777"
+                                                                                                        FontSize="16"
+                                                                                                        FontWeight="SemiBold"
+                                                                                                        HorizontalAlignment="Center"
+                                                                                                        VerticalAlignment="Center"/>
+                                                                                                </Border>
+
+                                                                                                <!-- Varaukset ja sulkemismerkinnät -->
+                                                                                                <ItemsControl ItemsSource="{Binding Reservations}" ItemTemplateSelector="{StaticResource ReservationCardTemplateSelector}">
+                                                                                                    <ItemsControl.ItemsPanel>
+                                                                                                        <ItemsPanelTemplate>
+                                                                                                            <Canvas/>
+                                                                                                        </ItemsPanelTemplate>
+                                                                                                    </ItemsControl.ItemsPanel>
+
+                                                                                                    <ItemsControl.ItemContainerStyle>
+                                                                                                        <Style TargetType="ContentPresenter">
+                                                                                                            <Setter Property="Canvas.Top" Value="{Binding CanvasTop}"/>
+                                                                                                            <Setter Property="Canvas.Left" Value="5"/>
+                                                                                                        </Style>
+                                                                                                    </ItemsControl.ItemContainerStyle>
+                                                                                                </ItemsControl>
+
+                                                                                                <!-- Radan reunus -->
+                                                                                                <Border
+                                                                                                    BorderBrush="#DDDDDD"
+                                                                                                    BorderThickness="1"
+                                                                                                    IsHitTestVisible="False"/>
+                                                                                            </Grid>
+                                                                                        </DataTemplate>
+                                                                                    </ItemsControl.ItemTemplate>
+                                                                                </ItemsControl>
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </Grid>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
